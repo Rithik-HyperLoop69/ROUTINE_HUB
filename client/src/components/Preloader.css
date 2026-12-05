@@ -1,0 +1,173 @@
+.preloader-root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #070d12;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% 45%, rgba(16, 185, 129, 0.12), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 55%, rgba(6, 182, 212, 0.08), transparent 70%);
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), visibility 520ms ease;
+  will-change: opacity;
+}
+
+.preloader-root--exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle futuristic coordinate grid */
+.preloader-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+
+/* Subtle ambient particles */
+.preloader-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #34d399;
+  opacity: 0;
+  pointer-events: none;
+  animation: preloaderFloat 5.5s ease-in-out infinite;
+}
+
+.preloader-particle--cyan {
+  background: #22d3ee;
+}
+
+@keyframes preloaderFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.7);
+  }
+  35% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(1.1);
+  }
+}
+
+/* Central emblem entrance */
+.preloader-emblem {
+  animation: preloaderEmblemIn 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes preloaderEmblemIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Orbital ring rotation */
+.preloader-orbit-cw {
+  transform-origin: center;
+  animation: preloaderSpinCW 3.4s linear infinite;
+}
+
+.preloader-orbit-ccw {
+  transform-origin: center;
+  animation: preloaderSpinCCW 5.2s linear infinite;
+}
+
+@keyframes preloaderSpinCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes preloaderSpinCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* Hex stroke draw-in */
+.preloader-hex-draw {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: preloaderDraw 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+@keyframes preloaderDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Subtle glow pulse */
+.preloader-core-glow {
+  animation: preloaderGlowPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes preloaderGlowPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+/* Status text shimmer */
+.preloader-status-dot {
+  animation: preloaderDotPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes preloaderDotPulse {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-particle,
+  .preloader-orbit-cw,
+  .preloader-orbit-ccw,
+  .preloader-core-glow,
+  .preloader-status-dot {
+    animation: none !important;
+  }
+  .preloader-hex-draw {
+    stroke-dashoffset: 0;
+    animation: none !important;
+  }
+  .preloader-emblem {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
