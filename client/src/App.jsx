@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, LayoutGrid, ShieldCheck, GraduationCap } from 'lucide-react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import SearchSection from './components/SearchSection';
 import OverviewCard from './components/OverviewCard';
 import TeachersRow from './components/TeachersRow';
@@ -286,6 +287,7 @@ export default function App() {
         onRoutineUpdated={handleRoutineUpdated}
       />
       </div>
+      <SpeedInsights />
     </>
   );
 }
