@@ -178,9 +178,30 @@ app.get('/api/routine/:batchSection', async (req, res) => {
 
     const uniqueCourses = new Set(entries.map((e) => e.course_code));
     const activeDays = new Set(entries.map((e) => e.day));
+
+    // Count merged classes (so a 3h 2-slot lab counts as 1 class, matching PDF & Day View)
+    const mergedForStats = [];
+    for (const item of entries) {
+      const [start, end] = item.time_slot.split('-');
+      const prev = mergedForStats[mergedForStats.length - 1];
+      if (
+        prev &&
+        prev.day === item.day &&
+        prev.course_code === item.course_code &&
+        prev.section_raw === item.section_raw &&
+        prev.room === item.room &&
+        prev.teacher_initial === item.teacher_initial &&
+        prev.endTime === start
+      ) {
+        prev.endTime = end;
+      } else {
+        mergedForStats.push({ ...item, startTime: start, endTime: end });
+      }
+    }
+
     const dayCounts = {};
     for (const d of DAY_ORDER) dayCounts[d] = 0;
-    for (const e of entries) dayCounts[e.day] = (dayCounts[e.day] || 0) + 1;
+    for (const e of mergedForStats) dayCounts[e.day] = (dayCounts[e.day] || 0) + 1;
 
     const nonZeroDays = Object.entries(dayCounts).filter(([, c]) => c > 0);
     let busiestDay = null;
@@ -207,7 +228,7 @@ app.get('/api/routine/:batchSection', async (req, res) => {
       stats: {
         totalCourses: uniqueCourses.size,
         classesPerWeek: activeDays.size,
-        totalClasses: entries.length,
+        totalClasses: mergedForStats.length,
         busiestDay,
         lightestDay,
       },

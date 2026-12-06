@@ -35,7 +35,7 @@ export const COURSE_CATALOG = {
   CSE322: 'Computer Networks Lab',
   CSE323: 'Operating Systems',
   CSE324: 'Operating Systems Lab',
-  CSE325: 'Artificial Intelligence / Elective',
+  CSE325: 'Elective Course',
   CSE326: 'Compiler Design',
   CSE328: 'Computer Architecture',
   CSE331: 'Compiler Design',
@@ -84,17 +84,43 @@ export const COURSE_CATALOG = {
   STA101: 'Statistics and Probability',
 };
 
+const LAB_COURSES = new Set([
+  'CSE114',
+  'CSE122',
+  'CSE124',
+  'CSE132',
+  'CSE214',
+  'CSE216',
+  'CSE222',
+  'CSE224',
+  'CSE234',
+  'CSE312',
+  'CSE314',
+  'CSE316',
+  'CSE322',
+  'CSE324',
+  'CSE332',
+  'CSE334',
+  'CSE412',
+  'CSE414',
+  'CSE416',
+  'CSE422',
+  'CSE432',
+  'CSE442',
+  'CSE444',
+  'CSE452',
+  'CSE454',
+  'CSE472',
+  'CSE474',
+  'PHY103',
+]);
+
 export function getCourseName(code) {
   const clean = (code || '').toUpperCase().trim();
   return COURSE_CATALOG[clean] || clean;
 }
 
-export function isLabCourse(code, room) {
-  const c = (code || '').toUpperCase();
-  const r = (room || '').toUpperCase();
-  if (r.includes('LAB')) return true;
-  // Standard DIU CSE lab course numbers end in even digits for 1xx/2xx/3xx/4xx labs, or PHY103
-  if (c === 'PHY103') return true;
-  if (/^CSE\d{2}[246]$/.test(c) && c !== 'CSE212' && c !== 'CSE326' && c !== 'CSE226') return true;
-  return false;
+export function isLabCourse(code) {
+  const c = (code || '').toUpperCase().trim();
+  return LAB_COURSES.has(c);
 }
