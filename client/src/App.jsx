@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, LayoutGrid, ShieldCheck, GraduationCap } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import SearchSection from './components/SearchSection';
 import OverviewCard from './components/OverviewCard';
 import TeachersRow from './components/TeachersRow';
@@ -285,6 +286,7 @@ export default function App() {
         onClose={() => setAdminModalOpen(false)}
         onRoutineUpdated={handleRoutineUpdated}
       />
+      <Analytics />
       </div>
     </>
   );
