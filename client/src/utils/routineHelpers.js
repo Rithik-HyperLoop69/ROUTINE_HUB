@@ -7,6 +7,35 @@ export const DAYS = [
   { key: 'Thursday', short: 'Thu', num: '6' },
 ];
 
+const JS_DAY_TO_ROUTINE_DAY = {
+  0: 'Sunday',
+  1: 'Monday',
+  2: 'Tuesday',
+  3: 'Wednesday',
+  4: 'Thursday',
+  5: 'Saturday', // Friday -> upcoming Saturday
+  6: 'Saturday',
+};
+
+export function getTodayRoutineDay(now = new Date()) {
+  return JS_DAY_TO_ROUTINE_DAY[now.getDay()] || 'Saturday';
+}
+
+export function getCurrentWeekDays(now = new Date()) {
+  const jsDay = now.getDay(); // 0=Sun .. 6=Sat
+  // Offset from `now` to the Saturday of the active routine week (Fri points to upcoming Sat)
+  const offsetToSat = jsDay === 6 ? 0 : jsDay === 5 ? 1 : -(jsDay + 1);
+  const satDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetToSat);
+
+  return DAYS.map((d, idx) => {
+    const dt = new Date(satDate.getFullYear(), satDate.getMonth(), satDate.getDate() + idx);
+    return {
+      ...d,
+      num: String(dt.getDate()),
+    };
+  });
+}
+
 export const TIME_SLOTS = [
   '08:30-10:00',
   '10:00-11:30',

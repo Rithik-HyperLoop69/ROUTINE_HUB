@@ -10,6 +10,7 @@ import TeacherModal from './components/TeacherModal';
 import AdminModal from './components/AdminModal';
 import NeonLogo from './components/NeonLogo';
 import Preloader from './components/Preloader';
+import { getTodayRoutineDay } from './utils/routineHelpers';
 
 export default function App() {
   const [meta, setMeta] = useState(null);
@@ -20,7 +21,7 @@ export default function App() {
   const [error, setError] = useState('');
 
   const [viewMode, setViewMode] = useState('day'); // 'day' | 'week'
-  const [selectedDay, setSelectedDay] = useState('Saturday');
+  const [selectedDay, setSelectedDay] = useState(() => getTodayRoutineDay());
 
   const [crModalOpen, setCrModalOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
@@ -92,7 +93,7 @@ export default function App() {
         setError(`No classes found for "${clean}". Try e.g. 70_B, 70_A, 69_A, or 71_A.`);
       } else {
         setRoutineData(json);
-        setSelectedDay('Saturday');
+        setSelectedDay(getTodayRoutineDay());
       }
     } catch (err) {
       setError(err.message);

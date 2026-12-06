@@ -1,6 +1,6 @@
 import React from 'react';
 import { Coffee } from 'lucide-react';
-import { DAYS, buildDayTimeline } from '../utils/routineHelpers';
+import { getCurrentWeekDays, buildDayTimeline } from '../utils/routineHelpers';
 import NoClassIllustration from './NoClassIllustration';
 
 const OFF_DAY_QUOTES = {
@@ -13,15 +13,16 @@ const OFF_DAY_QUOTES = {
 };
 
 export default function DayView({ entries, selectedDay, setSelectedDay, onSelectTeacher }) {
+  const weekDays = getCurrentWeekDays();
   const dayEntries = entries.filter((e) => e.day === selectedDay);
   const timeline = buildDayTimeline(dayEntries);
-  const activeDayObj = DAYS.find((d) => d.key === selectedDay) || DAYS[0];
+  const activeDayObj = weekDays.find((d) => d.key === selectedDay) || weekDays[0];
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-5">
       {/* Day Selector Pills */}
       <div className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
-        {DAYS.map((d) => {
+        {weekDays.map((d) => {
           const isActive = d.key === selectedDay;
           const count = entries.filter((e) => e.day === d.key).length;
           return (
@@ -51,14 +52,14 @@ export default function DayView({ entries, selectedDay, setSelectedDay, onSelect
 
       {/* Timeline or Empty State */}
       {timeline.length === 0 ? (
-        <div className="py-8 px-4 text-center space-y-5">
+        <div key={selectedDay} className="py-8 px-4 text-center space-y-5 animate-dayFadeUp">
           <p className="text-slate-200 text-base sm:text-lg font-medium max-w-md mx-auto leading-relaxed">
             {OFF_DAY_QUOTES[selectedDay] || `No classes scheduled on ${activeDayObj.short}.`}
           </p>
           <NoClassIllustration />
         </div>
       ) : (
-        <div className="space-y-3">
+        <div key={selectedDay} className="space-y-3 animate-dayFadeUp">
           {timeline.map((item) => {
             if (item.type === 'break') {
               return (
