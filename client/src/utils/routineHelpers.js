@@ -53,16 +53,16 @@ export function mergeConsecutiveClasses(entries) {
   const merged = [];
   for (const item of sorted) {
     const [start, end] = item.time_slot.split('-');
-    const prev = merged[merged.length - 1];
-    if (
-      prev &&
-      prev.day === item.day &&
-      prev.course_code === item.course_code &&
-      prev.section_raw === item.section_raw &&
-      prev.room === item.room &&
-      prev.teacher_initial === item.teacher_initial &&
-      prev.endTime === start
-    ) {
+    const prev = merged.find(
+      (m) =>
+        m.day === item.day &&
+        m.course_code === item.course_code &&
+        m.section_raw === item.section_raw &&
+        m.room === item.room &&
+        m.teacher_initial === item.teacher_initial &&
+        m.endTime === start
+    );
+    if (prev) {
       prev.endTime = end;
       prev.time_slot = `${prev.startTime}-${end}`;
     } else {

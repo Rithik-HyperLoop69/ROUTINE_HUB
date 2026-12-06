@@ -719,12 +719,12 @@ const RAW_ENTRIES = [
   ['Monday', '08:30-10:00', 'KT-816 (Physics Lab)', 'PHY103(71_J1)', 'MFI'],
   ['Monday', '08:30-10:00', 'SH-103 (Electrical Lab)', 'CSE224(68_A2)', 'ADK'],
   ['Monday', '08:30-10:00', 'SH-105 (Electrical Lab)', 'CSE216(69_L1)', 'SRRS'],
-  ['Monday', '08:30-10:00', 'KT-809 (Electrical Lab)', 'CSE122(71_A1)', 'MHK'],
-  ['Monday', '08:30-10:00', 'KT-810 (Electrical Lab)', 'CSE122(71_J1)', 'MTF'],
-  ['Monday', '08:30-10:00', 'KT-804 (Electrical Lab)', 'CSE224(68_O2)', 'IJN'],
-  ['Monday', '08:30-10:00', 'KT-815 (Physics Lab)', 'PHY103(71_I2)', 'MFI'],
-  ['Monday', '08:30-10:00', 'SH-103 (Electrical Lab)', 'CSE216(69_H2)', 'BM'],
-  ['Monday', '08:30-10:00', 'SH-105 (Electrical Lab)', 'CSE216(69_N2)', 'MLR'],
+  ['Tuesday', '08:30-10:00', 'KT-809 (Electrical Lab)', 'CSE122(71_A1)', 'MHK'],
+  ['Tuesday', '08:30-10:00', 'KT-810 (Electrical Lab)', 'CSE122(71_J1)', 'MTF'],
+  ['Tuesday', '08:30-10:00', 'KT-804 (Electrical Lab)', 'CSE224(68_O2)', 'IJN'],
+  ['Tuesday', '08:30-10:00', 'KT-815 (Physics Lab)', 'PHY103(71_I2)', 'MFI'],
+  ['Tuesday', '08:30-10:00', 'SH-103 (Electrical Lab)', 'CSE216(69_H2)', 'BM'],
+  ['Tuesday', '08:30-10:00', 'SH-105 (Electrical Lab)', 'CSE216(69_N2)', 'MLR'],
 
   ['Monday', '10:00-11:30', 'KT-201', 'CSE113(72_B)', 'SRH'],
   ['Monday', '10:00-11:30', 'KT-208', 'CSE315(67_C)', 'AS'],
@@ -797,12 +797,12 @@ const RAW_ENTRIES = [
   ['Monday', '10:00-11:30', 'KT-816 (Physics Lab)', 'PHY103(71_J1)', 'MFI'],
   ['Monday', '10:00-11:30', 'SH-103 (Electrical Lab)', 'CSE224(68_A2)', 'ADK'],
   ['Monday', '10:00-11:30', 'SH-105 (Electrical Lab)', 'CSE216(69_L1)', 'SRRS'],
-  ['Monday', '10:00-11:30', 'KT-809 (Electrical Lab)', 'CSE122(71_A1)', 'MHK'],
-  ['Monday', '10:00-11:30', 'KT-810 (Electrical Lab)', 'CSE122(71_J1)', 'MTF'],
-  ['Monday', '10:00-11:30', 'KT-804 (Electrical Lab)', 'CSE224(68_O2)', 'IJN'],
-  ['Monday', '10:00-11:30', 'KT-815 (Physics Lab)', 'PHY103(71_I2)', 'MFI'],
-  ['Monday', '10:00-11:30', 'SH-103 (Electrical Lab)', 'CSE216(69_H2)', 'BM'],
-  ['Monday', '10:00-11:30', 'SH-105 (Electrical Lab)', 'CSE216(69_N2)', 'MLR'],
+  ['Tuesday', '10:00-11:30', 'KT-809 (Electrical Lab)', 'CSE122(71_A1)', 'MHK'],
+  ['Tuesday', '10:00-11:30', 'KT-810 (Electrical Lab)', 'CSE122(71_J1)', 'MTF'],
+  ['Tuesday', '10:00-11:30', 'KT-804 (Electrical Lab)', 'CSE224(68_O2)', 'IJN'],
+  ['Tuesday', '10:00-11:30', 'KT-815 (Physics Lab)', 'PHY103(71_I2)', 'MFI'],
+  ['Tuesday', '10:00-11:30', 'SH-103 (Electrical Lab)', 'CSE216(69_H2)', 'BM'],
+  ['Tuesday', '10:00-11:30', 'SH-105 (Electrical Lab)', 'CSE216(69_N2)', 'MLR'],
 
   ['Monday', '11:30-01:00', 'KT-201', 'CSE221(69_F)', 'SZ'],
   ['Monday', '11:30-01:00', 'KT-208', 'CSE315(67_B)', 'AS'],
@@ -866,12 +866,12 @@ const RAW_ENTRIES = [
   ['Monday', '11:30-01:00', 'KT-816 (Physics Lab)', 'PHY103(71_J2)', 'MFI'],
   ['Monday', '11:30-01:00', 'SH-103 (Electrical Lab)', 'CSE216(69_L2)', 'SRRS'],
   ['Monday', '11:30-01:00', 'SH-105 (Electrical Lab)', 'CSE216(69_I2)', 'NUM'],
-  ['Monday', '11:30-01:00', 'KT-809 (Electrical Lab)', 'CSE216(69_O1)', 'MNS'],
-  ['Monday', '11:30-01:00', 'KT-810 (Electrical Lab)', 'CSE122(71_I2)', 'MTF'],
-  ['Monday', '11:30-01:00', 'KT-804 (Electrical Lab)', 'CSE224(68_I1)', 'ZMK'],
-  ['Monday', '11:30-01:00', 'KT-816 (Physics Lab)', 'PHY103(71_C2)', 'SSK'],
-  ['Monday', '11:30-01:00', 'SH-103 (Electrical Lab)', 'CSE216(69_H1)', 'BM'],
-  ['Monday', '11:30-01:00', 'SH-105 (Electrical Lab)', 'CSE122(71_D2)', 'MHI'],
+  ['Tuesday', '11:30-01:00', 'KT-809 (Electrical Lab)', 'CSE216(69_O1)', 'MNS'],
+  ['Tuesday', '11:30-01:00', 'KT-810 (Electrical Lab)', 'CSE122(71_I2)', 'MTF'],
+  ['Tuesday', '11:30-01:00', 'KT-804 (Electrical Lab)', 'CSE224(68_I1)', 'ZMK'],
+  ['Tuesday', '11:30-01:00', 'KT-816 (Physics Lab)', 'PHY103(71_C2)', 'SSK'],
+  ['Tuesday', '11:30-01:00', 'SH-103 (Electrical Lab)', 'CSE216(69_H1)', 'BM'],
+  ['Tuesday', '11:30-01:00', 'SH-105 (Electrical Lab)', 'CSE122(71_D2)', 'MHI'],
 
   ['Monday', '01:00-02:30', 'KT-201', 'CSE225(68_E)', 'BCD'],
   ['Monday', '01:00-02:30', 'KT-208', 'CSE223(68_B)', 'ZS'],
@@ -937,12 +937,12 @@ const RAW_ENTRIES = [
   ['Monday', '01:00-02:30', 'KT-816 (Physics Lab)', 'PHY103(71_J2)', 'MFI'],
   ['Monday', '01:00-02:30', 'SH-103 (Electrical Lab)', 'CSE216(69_L2)', 'SRRS'],
   ['Monday', '01:00-02:30', 'SH-105 (Electrical Lab)', 'CSE216(69_I2)', 'NUM'],
-  ['Monday', '01:00-02:30', 'KT-809 (Electrical Lab)', 'CSE216(69_O1)', 'MNS'],
-  ['Monday', '01:00-02:30', 'KT-810 (Electrical Lab)', 'CSE122(71_I2)', 'MTF'],
-  ['Monday', '01:00-02:30', 'KT-804 (Electrical Lab)', 'CSE224(68_I1)', 'ZMK'],
-  ['Monday', '01:00-02:30', 'KT-816 (Physics Lab)', 'PHY103(71_C2)', 'SSK'],
-  ['Monday', '01:00-02:30', 'SH-103 (Electrical Lab)', 'CSE216(69_H1)', 'BM'],
-  ['Monday', '01:00-02:30', 'SH-105 (Electrical Lab)', 'CSE122(71_D2)', 'MHI'],
+  ['Tuesday', '01:00-02:30', 'KT-809 (Electrical Lab)', 'CSE216(69_O1)', 'MNS'],
+  ['Tuesday', '01:00-02:30', 'KT-810 (Electrical Lab)', 'CSE122(71_I2)', 'MTF'],
+  ['Tuesday', '01:00-02:30', 'KT-804 (Electrical Lab)', 'CSE224(68_I1)', 'ZMK'],
+  ['Tuesday', '01:00-02:30', 'KT-816 (Physics Lab)', 'PHY103(71_C2)', 'SSK'],
+  ['Tuesday', '01:00-02:30', 'SH-103 (Electrical Lab)', 'CSE216(69_H1)', 'BM'],
+  ['Tuesday', '01:00-02:30', 'SH-105 (Electrical Lab)', 'CSE122(71_D2)', 'MHI'],
 
   ['Monday', '02:30-04:00', 'KT-201', 'CSE315(67_M)', 'MMB'],
   ['Monday', '02:30-04:00', 'KT-208', 'CSE113(RE_A)', 'MSM'],
@@ -994,11 +994,11 @@ const RAW_ENTRIES = [
   ['Monday', '02:30-04:00', 'G1-014 (COM LAB)', 'CSE322(67_B1)', 'STA'],
   ['Monday', '02:30-04:00', 'G1-017 (COM LAB)', 'CSE324(66_J2)', 'CSA'],
   ['Monday', '02:30-04:00', 'G1-020 (COM LAB)', 'CSE114(72_H2)', 'MHN'],
-  ['Monday', '02:30-04:00', 'KT-809 (Electrical Lab)', 'CSE122(71_F2)', 'MHI'],
-  ['Monday', '02:30-04:00', 'KT-810 (Electrical Lab)', 'CSE122(71_E2)', 'SMC'],
-  ['Monday', '02:30-04:00', 'KT-804 (Electrical Lab)', 'CSE224(68_G1)', 'MDA'],
-  ['Monday', '02:30-04:00', 'KT-815 (Physics Lab)', 'PHY103(71_H2)', 'SMA'],
-  ['Monday', '02:30-04:00', 'SH-103 (Electrical Lab)', 'CSE224(68_L2)', 'IST'],
+  ['Tuesday', '02:30-04:00', 'KT-809 (Electrical Lab)', 'CSE122(71_F2)', 'MHI'],
+  ['Tuesday', '02:30-04:00', 'KT-810 (Electrical Lab)', 'CSE122(71_E2)', 'SMC'],
+  ['Tuesday', '02:30-04:00', 'KT-804 (Electrical Lab)', 'CSE224(68_G1)', 'MDA'],
+  ['Tuesday', '02:30-04:00', 'KT-815 (Physics Lab)', 'PHY103(71_H2)', 'SMA'],
+  ['Tuesday', '02:30-04:00', 'SH-103 (Electrical Lab)', 'CSE224(68_L2)', 'IST'],
   ['Monday', '02:30-04:00', 'KT-318(B)', 'CSE213(RE_A(3C))', 'AGT'],
   ['Monday', '02:30-04:00', 'SH-105 (Electrical Lab)', 'CSE122(RE_A1(1.5C))', 'EEE_1'],
 
@@ -1031,11 +1031,11 @@ const RAW_ENTRIES = [
   ['Monday', '04:00-05:30', 'G1-014 (COM LAB)', 'CSE322(67_B1)', 'STA'],
   ['Monday', '04:00-05:30', 'G1-017 (COM LAB)', 'CSE324(66_J2)', 'CSA'],
   ['Monday', '04:00-05:30', 'G1-020 (COM LAB)', 'CSE114(72_H2)', 'MHN'],
-  ['Monday', '04:00-05:30', 'KT-809 (Electrical Lab)', 'CSE122(71_F2)', 'MHI'],
-  ['Monday', '04:00-05:30', 'KT-810 (Electrical Lab)', 'CSE122(71_E2)', 'SMC'],
-  ['Monday', '04:00-05:30', 'KT-804 (Electrical Lab)', 'CSE224(68_G1)', 'MDA'],
-  ['Monday', '04:00-05:30', 'KT-815 (Physics Lab)', 'PHY103(71_H2)', 'SMA'],
-  ['Monday', '04:00-05:30', 'SH-103 (Electrical Lab)', 'CSE224(68_L2)', 'IST'],
+  ['Tuesday', '04:00-05:30', 'KT-809 (Electrical Lab)', 'CSE122(71_F2)', 'MHI'],
+  ['Tuesday', '04:00-05:30', 'KT-810 (Electrical Lab)', 'CSE122(71_E2)', 'SMC'],
+  ['Tuesday', '04:00-05:30', 'KT-804 (Electrical Lab)', 'CSE224(68_G1)', 'MDA'],
+  ['Tuesday', '04:00-05:30', 'KT-815 (Physics Lab)', 'PHY103(71_H2)', 'SMA'],
+  ['Tuesday', '04:00-05:30', 'SH-103 (Electrical Lab)', 'CSE224(68_L2)', 'IST'],
   ['Monday', '04:00-05:30', 'KT-320', 'CSE115(RE_A(3C))', 'AUA'],
   ['Monday', '04:00-05:30', 'ANX1-403', 'MAT101(RE_C(3C.))', 'DK'],
   ['Monday', '04:00-05:30', 'SH-105 (Electrical Lab)', 'CSE122(RE_A1(1.5C))', 'EEE_1'],
@@ -1953,8 +1953,12 @@ export function seedMainRoutineIfEmpty() {
 
     const entryStmts = [];
     const teacherInitials = new Set();
+    const seenEntries = new Set();
 
     for (const [day, time_slot, room, courseRaw, teacher] of RAW_ENTRIES) {
+      const dedupeKey = `${day}|${time_slot}|${room}|${courseRaw}|${teacher}`;
+      if (seenEntries.has(dedupeKey)) continue;
+      seenEntries.add(dedupeKey);
       const parsed = parseCourseCell(courseRaw);
       if (!parsed) continue;
       const initUpper = teacher.toUpperCase();
