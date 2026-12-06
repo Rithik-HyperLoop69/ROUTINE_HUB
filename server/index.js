@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { initDb, queryAll, queryOne, execute, batch } from './db.js';
 import { parseRoutinePdf } from './pdfParser.js';
 import { seedMainRoutineIfEmpty } from './seedRoutine.js';
+import { findStrictOneToOneMatches } from './facultySync.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -593,6 +594,57 @@ app.put('/api/admin/teachers/:initial', authMiddleware, async (req, res) => {
     );
     res.json({ message: `Teacher ${initial} updated.` });
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/faculty-sync/preview', authMiddleware, async (req, res) => {
+  try {
+    const teachers = await queryAll('SELECT * FROM teachers ORDER BY initial ASC');
+    const result = await findStrictOneToOneMatches(teachers);
+    res.json(result);
+  } catch (err) {
+    console.error('Faculty sync preview error:', err);
+    res.status(500).json({ error: 'Failed to scan DIU faculty directory: ' + err.message });
+  }
+});
+
+app.post('/api/admin/faculty-sync/apply', authMiddleware, async (req, res) => {
+  try {
+    const { items } = req.body || {};
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: 'No faculty items provided.' });
+    }
+
+    const stmts = items.map((item) => ({
+      sql: `INSERT INTO teachers (initial, full_name, designation, email, phone, room, photo_url, updated_at)
+            VALUES (?, ?, ?, ?, ?, COALESCE((SELECT room FROM teachers WHERE initial = ?), ''), ?, datetime('now'))
+            ON CONFLICT(initial) DO UPDATE SET
+              full_name = excluded.full_name,
+              designation = excluded.designation,
+              email = excluded.email,
+              phone = excluded.phone,
+              photo_url = excluded.photo_url,
+              updated_at = datetime('now')`,
+      args: [
+        String(item.initial || '').trim().toUpperCase(),
+        String(item.full_name || '').trim(),
+        String(item.designation || '').trim(),
+        String(item.email || '').trim(),
+        String(item.phone || '').trim(),
+        String(item.initial || '').trim().toUpperCase(),
+        String(item.photo_url || '').trim(),
+      ],
+    }));
+
+    const CHUNK_SIZE = 100;
+    for (let i = 0; i < stmts.length; i += CHUNK_SIZE) {
+      await batch(stmts.slice(i, i + CHUNK_SIZE), 'write');
+    }
+
+    res.json({ message: `Saved ${stmts.length} verified faculty profile(s).` });
+  } catch (err) {
+    console.error('Faculty sync apply error:', err);
     res.status(500).json({ error: err.message });
   }
 });

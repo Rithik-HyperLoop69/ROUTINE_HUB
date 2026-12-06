@@ -41,6 +41,11 @@ export default function AdminModal({ isOpen, onClose, onRoutineUpdated }) {
   const [pwMsg, setPwMsg] = useState('');
   const [closing, setClosing] = useState(false);
 
+  // DIU Faculty Directory Sync state
+  const [syncLoading, setSyncLoading] = useState(false);
+  const [syncResult, setSyncResult] = useState(null);
+  const [syncMsg, setSyncMsg] = useState('');
+
   useEffect(() => {
     if (isOpen) setClosing(false);
   }, [isOpen]);
@@ -201,6 +206,60 @@ export default function AdminModal({ isOpen, onClose, onRoutineUpdated }) {
     const json = await res.json();
     setPwMsg(json.message || json.error);
     if (res.ok) setPwForm({ currentPassword: '', newPassword: '' });
+  };
+
+  const handleScanFacultyDirectory = async () => {
+    setSyncLoading(true);
+    setSyncMsg('');
+    try {
+      const res = await fetch('/api/admin/faculty-sync/preview', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Scan failed');
+      setSyncResult(json);
+    } catch (err) {
+      setSyncMsg(err.message);
+    } finally {
+      setSyncLoading(false);
+    }
+  };
+
+  const handleApproveSyncItems = async (itemsToApply) => {
+    if (!itemsToApply || itemsToApply.length === 0) return;
+    setSyncLoading(true);
+    setSyncMsg('');
+    try {
+      const payload = itemsToApply.map((m) => ({
+        initial: m.initial,
+        full_name: m.candidate.full_name,
+        designation: m.candidate.designation,
+        email: m.candidate.email,
+        phone: m.candidate.phone,
+        photo_url: m.candidate.photo_url,
+      }));
+      const res = await fetch('/api/admin/faculty-sync/apply', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ items: payload }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Apply failed');
+      setSyncMsg(json.message);
+      const approvedSet = new Set(itemsToApply.map((i) => i.initial));
+      setSyncResult((prev) =>
+        prev ? { ...prev, oneToOne: prev.oneToOne.filter((m) => !approvedSet.has(m.initial)) } : null
+      );
+      loadAdminData(token);
+      if (onRoutineUpdated) onRoutineUpdated();
+    } catch (err) {
+      setSyncMsg(err.message);
+    } finally {
+      setSyncLoading(false);
+    }
   };
 
   const pendingCrCount = crRequests.filter((r) => r.status === 'pending').length;
@@ -496,6 +555,101 @@ export default function AdminModal({ isOpen, onClose, onRoutineUpdated }) {
               {/* TAB 3: TEACHERS */}
               {tab === 'teachers' && (
                 <div className="space-y-5">
+                  {/* DIU Faculty Directory Strict 1-to-1 Sync */}
+                  <div className="bg-[#101c26] border border-emerald-500/25 rounded-2xl p-4 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                          DIU Faculty Directory Sync (Strict 1-to-1)
+                        </h3>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          Scans faculty.daffodilvarsity.edu.bd and suggests only unambiguous 1-to-1 matches for your approval.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleScanFacultyDirectory}
+                        disabled={syncLoading}
+                        className="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold text-xs cursor-pointer transition"
+                      >
+                        {syncLoading ? 'Scanning...' : 'Scan DIU Directory'}
+                      </button>
+                    </div>
+
+                    {syncMsg && <p className="text-xs text-emerald-300">{syncMsg}</p>}
+
+                    {syncResult && (
+                      <div className="space-y-3 pt-2 border-t border-slate-800">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="text-slate-300">
+                            Found <strong className="text-emerald-300">{syncResult.oneToOne.length}</strong> new 1-to-1 matches
+                            <span className="text-slate-500">
+                              {' '}({syncResult.ambiguous.length} ambiguous &amp; {syncResult.unmatched.length} unmatched safely skipped)
+                            </span>
+                          </span>
+                          {syncResult.oneToOne.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleApproveSyncItems(syncResult.oneToOne)}
+                              disabled={syncLoading}
+                              className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
+                            >
+                              Approve All ({syncResult.oneToOne.length})
+                            </button>
+                          )}
+                        </div>
+
+                        {syncResult.oneToOne.length > 0 && (
+                          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                            {syncResult.oneToOne.map((m) => (
+                              <div
+                                key={m.initial}
+                                className="bg-[#081017] border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-3"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  {m.candidate.photo_url ? (
+                                    <img
+                                      src={m.candidate.photo_url}
+                                      alt={m.initial}
+                                      className="w-9 h-9 rounded-full object-cover border border-emerald-500/40 shrink-0"
+                                    />
+                                  ) : (
+                                    <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-[11px] font-mono-code font-bold text-emerald-300 shrink-0">
+                                      {m.initial}
+                                    </div>
+                                  )}
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="font-mono-code font-bold text-xs text-emerald-300">
+                                        {m.initial}
+                                      </span>
+                                      <span className="text-xs font-semibold text-slate-100 truncate">
+                                        {m.candidate.full_name}
+                                      </span>
+                                    </div>
+                                    <div className="text-[11px] text-slate-400 truncate">
+                                      {[m.candidate.designation, m.candidate.email, m.candidate.phone]
+                                        .filter(Boolean)
+                                        .join(' • ')}
+                                    </div>
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleApproveSyncItems([m])}
+                                  disabled={syncLoading}
+                                  className="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] cursor-pointer"
+                                >
+                                  Approve
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
                   {teacherRequests.length > 0 && (
                     <div className="space-y-2.5">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
