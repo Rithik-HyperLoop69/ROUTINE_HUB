@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { initDb, queryAll, queryOne, execute, batch } from './db.js';
 import { parseRoutinePdf } from './pdfParser.js';
 import { seedMainRoutineIfEmpty } from './seedRoutine.js';
-import { findStrictOneToOneMatches } from './facultySync.js';
+import { findStrictOneToOneMatches, fetchFacultyDirectoryList, fetchFacultyContactDetails } from './facultySync.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -606,6 +606,60 @@ app.get('/api/admin/faculty-sync/preview', authMiddleware, async (req, res) => {
   } catch (err) {
     console.error('Faculty sync preview error:', err);
     res.status(500).json({ error: 'Failed to scan DIU faculty directory: ' + err.message });
+  }
+});
+
+app.get('/api/admin/faculty-sync/directory', authMiddleware, async (req, res) => {
+  try {
+    const directory = await fetchFacultyDirectoryList();
+    res.json({ directory });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch DIU faculty directory: ' + err.message });
+  }
+});
+
+app.post('/api/admin/faculty-sync/resolve', authMiddleware, async (req, res) => {
+  try {
+    const { initial, profile_url, full_name = '', designation = '', photo_url = '', save = false } = req.body || {};
+    if (!profile_url) {
+      return res.status(400).json({ error: 'profile_url is required.' });
+    }
+    const contact = await fetchFacultyContactDetails(profile_url);
+    const resolved = {
+      initial: String(initial || '').trim().toUpperCase(),
+      full_name: String(full_name).trim(),
+      designation: String(designation).trim(),
+      email: contact.email,
+      phone: contact.phone,
+      photo_url: String(photo_url).trim(),
+    };
+
+    if (save && resolved.initial) {
+      await execute(
+        `INSERT INTO teachers (initial, full_name, designation, email, phone, room, photo_url, updated_at)
+         VALUES (?, ?, ?, ?, ?, COALESCE((SELECT room FROM teachers WHERE initial = ?), ''), ?, datetime('now'))
+         ON CONFLICT(initial) DO UPDATE SET
+           full_name = excluded.full_name,
+           designation = excluded.designation,
+           email = excluded.email,
+           phone = excluded.phone,
+           photo_url = excluded.photo_url,
+           updated_at = datetime('now')`,
+        [
+          resolved.initial,
+          resolved.full_name,
+          resolved.designation,
+          resolved.email,
+          resolved.phone,
+          resolved.initial,
+          resolved.photo_url,
+        ]
+      );
+    }
+
+    res.json({ resolved });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to resolve faculty profile: ' + err.message });
   }
 });
 

@@ -158,10 +158,17 @@ export async function findStrictOneToOneMatches(teacherRows) {
         candidate: hits[0],
       });
     } else if (hits.length > 1) {
-      ambiguous.push({
-        initial: init,
-        candidates: hits.map((h) => ({ full_name: h.full_name, designation: h.designation })),
-      });
+      if (!t.full_name && !t.email && !t.phone) {
+        ambiguous.push({
+          initial: init,
+          candidates: hits.map((h) => ({
+            full_name: h.full_name,
+            designation: h.designation,
+            photo_url: h.photo_url,
+            profile_url: h.profile_url,
+          })),
+        });
+      }
     } else {
       unmatched.push(init);
     }

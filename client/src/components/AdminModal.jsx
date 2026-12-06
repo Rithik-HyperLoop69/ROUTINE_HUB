@@ -45,6 +45,9 @@ export default function AdminModal({ isOpen, onClose, onRoutineUpdated }) {
   const [syncLoading, setSyncLoading] = useState(false);
   const [syncResult, setSyncResult] = useState(null);
   const [syncMsg, setSyncMsg] = useState('');
+  const [directoryList, setDirectoryList] = useState([]);
+  const [dirSearch, setDirSearch] = useState('');
+  const [resolving, setResolving] = useState(false);
 
   useEffect(() => {
     if (isOpen) setClosing(false);
@@ -174,6 +177,92 @@ export default function AdminModal({ isOpen, onClose, onRoutineUpdated }) {
     });
     loadAdminData(token);
     if (onRoutineUpdated) onRoutineUpdated();
+  };
+
+  const handlePickAmbiguous = async (initial, cand) => {
+    setResolving(true);
+    setSyncMsg('');
+    try {
+      const res = await fetch('/api/admin/faculty-sync/resolve', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          initial,
+          profile_url: cand.profile_url,
+          full_name: cand.full_name,
+          designation: cand.designation,
+          photo_url: cand.photo_url,
+          save: true,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to resolve');
+      setSyncMsg(`Saved ${initial} → ${json.resolved.full_name}`);
+      setSyncResult((prev) =>
+        prev ? { ...prev, ambiguous: prev.ambiguous.filter((a) => a.initial !== initial) } : null
+      );
+      loadAdminData(token);
+      if (onRoutineUpdated) onRoutineUpdated();
+    } catch (err) {
+      setSyncMsg(err.message);
+    } finally {
+      setResolving(false);
+    }
+  };
+
+  const openEditTeacher = async (t) => {
+    setEditingTeacher({ ...t });
+    setDirSearch('');
+    if (directoryList.length === 0) {
+      try {
+        const res = await fetch('/api/admin/faculty-sync/directory', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const json = await res.json();
+        if (res.ok && json.directory) setDirectoryList(json.directory);
+      } catch {
+        // Ignore directory preload error
+      }
+    }
+  };
+
+  const handleFillFromDirectory = async (cand) => {
+    if (!editingTeacher) return;
+    setResolving(true);
+    try {
+      const res = await fetch('/api/admin/faculty-sync/resolve', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          initial: editingTeacher.initial,
+          profile_url: cand.profile_url,
+          full_name: cand.full_name,
+          designation: cand.designation,
+          photo_url: cand.photo_url,
+          save: false,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.resolved) {
+        setEditingTeacher((prev) => ({
+          ...prev,
+          full_name: json.resolved.full_name || prev.full_name,
+          designation: json.resolved.designation || prev.designation,
+          email: json.resolved.email || prev.email,
+          phone: json.resolved.phone || prev.phone,
+          photo_url: json.resolved.photo_url || prev.photo_url,
+        }));
+        setDirSearch('');
+      }
+    } finally {
+      setResolving(false);
+    }
   };
 
   const handleSaveTeacher = async (e) => {
@@ -646,6 +735,39 @@ export default function AdminModal({ isOpen, onClose, onRoutineUpdated }) {
                             ))}
                           </div>
                         )}
+                        {syncResult.ambiguous && syncResult.ambiguous.length > 0 && (
+                          <div className="space-y-2 pt-2 border-t border-slate-800/80">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                              Ambiguous Initials — Pick Manually ({syncResult.ambiguous.length})
+                            </div>
+                            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                              {syncResult.ambiguous.map((amb) => (
+                                <div
+                                  key={amb.initial}
+                                  className="bg-[#081017] border border-amber-500/20 rounded-xl p-2.5 space-y-2"
+                                >
+                                  <div className="font-mono-code font-bold text-xs text-amber-300">
+                                    {amb.initial} <span className="text-slate-500 font-normal">({amb.candidates.length} matches)</span>
+                                  </div>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {amb.candidates.map((cand) => (
+                                      <button
+                                        key={cand.profile_url}
+                                        type="button"
+                                        disabled={resolving}
+                                        onClick={() => handlePickAmbiguous(amb.initial, cand)}
+                                        className="px-2.5 py-1 rounded-lg bg-[#101c26] hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/40 text-left text-[11px] text-slate-200 transition cursor-pointer disabled:opacity-50"
+                                      >
+                                        <span className="font-semibold">{cand.full_name}</span>
+                                        <span className="text-slate-400"> • {cand.designation}</span>
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -714,6 +836,41 @@ export default function AdminModal({ isOpen, onClose, onRoutineUpdated }) {
                           Cancel
                         </button>
                       </div>
+
+                      {/* Search DIU CSE Directory to auto-fill */}
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={dirSearch}
+                          onChange={(e) => setDirSearch(e.target.value)}
+                          placeholder={
+                            resolving
+                              ? 'Fetching verified contact details...'
+                              : 'Search DIU CSE Directory by name (e.g. Shahrin)...'
+                          }
+                          className="w-full bg-[#081017] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 outline-none"
+                        />
+                        {dirSearch.trim().length >= 2 && directoryList.length > 0 && (
+                          <div className="absolute z-20 left-0 right-0 mt-1 bg-[#081017] border border-cyan-500/30 rounded-xl shadow-2xl max-h-44 overflow-y-auto">
+                            {directoryList
+                              .filter((d) =>
+                                d.full_name.toLowerCase().includes(dirSearch.trim().toLowerCase())
+                              )
+                              .slice(0, 8)
+                              .map((d) => (
+                                <button
+                                  key={d.profile_url}
+                                  type="button"
+                                  onClick={() => handleFillFromDirectory(d)}
+                                  className="w-full text-left px-3 py-2 text-xs hover:bg-cyan-500/15 text-slate-200 flex items-center justify-between gap-2 cursor-pointer"
+                                >
+                                  <span className="font-semibold truncate">{d.full_name}</span>
+                                  <span className="text-[11px] text-slate-400 shrink-0">{d.designation}</span>
+                                </button>
+                              ))}
+                          </div>
+                        )}
+                      </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <input
                           type="text"
@@ -769,7 +926,7 @@ export default function AdminModal({ isOpen, onClose, onRoutineUpdated }) {
                         <button
                           key={t.initial}
                           type="button"
-                          onClick={() => setEditingTeacher({ ...t })}
+                          onClick={() => openEditTeacher(t)}
                           className="p-2.5 rounded-xl bg-[#101c26] border border-slate-800 hover:border-emerald-500/40 text-left transition cursor-pointer"
                         >
                           <div className="font-mono-code font-bold text-xs text-emerald-300">{t.initial}</div>
