@@ -153,52 +153,21 @@ export async function parseRoutinePdf(buffer) {
       }));
     }
 
-    // Process lines into table rows.
-    // A new table row starts when the leftmost Room column has a room code (e.g. KT-, ANX, G1-, CTBA, SH-, EMBED, IOT)
-    // or when a Day banner appears.
-    let activeRow = null;
-
-    const flushRow = () => {
-      if (!activeRow) return;
-      for (let s = 0; s < 6; s++) {
-        const cell = activeRow[s];
-        const room = cell.room.join(' ').replace(/\s+/g, ' ').trim();
-        const courseRaw = cell.course.join('').trim();
-        const teacher = cell.teacher.join('').replace(/\s+/g, '').trim();
-
-        if (!courseRaw || !teacher) continue;
-        const parsed = parseCourseCell(courseRaw);
-        if (!parsed) continue;
-
-        entries.push({
-          day: currentDay,
-          time_slot: TIME_SLOTS[s],
-          room: room || 'TBA',
-          course_code: parsed.courseCode,
-          course_name: getCourseName(parsed.courseCode),
-          section_raw: parsed.sectionRaw,
-          batch: parsed.batch,
-          section: parsed.section,
-          sub_section: parsed.subSection,
-          teacher_initial: teacher.toUpperCase(),
-          is_lab: isLabCourse(parsed.courseCode, room) ? 1 : 0,
-        });
-      }
-      activeRow = null;
-    };
+    // Split page lines into sections separated by Day banners, ignoring header/footer lines
+    const sections = [];
+    let curItems = [];
 
     for (const line of lines) {
       const lineText = line.items.map((i) => i.str).join(' ').trim();
       const upperLine = lineText.toUpperCase();
 
-      // Check day header
       if (DAYS_MAP[upperLine]) {
-        flushRow();
+        if (curItems.length > 0) sections.push({ day: currentDay, items: curItems });
         currentDay = DAYS_MAP[upperLine];
+        curItems = [];
         continue;
       }
 
-      // Skip metadata/header lines
       if (
         upperLine.includes('CLASS ROUTINE') ||
         upperLine.includes('VERSION') ||
@@ -207,46 +176,81 @@ export async function parseRoutinePdf(buffer) {
         (upperLine.includes('ROOM') && upperLine.includes('COURSE') && upperLine.includes('TEACHER')) ||
         upperLine.includes('IN CASE OF ANY ROUTINE')
       ) {
-        flushRow();
         continue;
       }
 
-      // Map each item in this line to one of the 18 columns
-      const lineCells = Array.from({ length: 6 }, () => ({ room: [], course: [], teacher: [] }));
-      let hasRoomCol0 = false;
+      curItems.push(...line.items);
+    }
+    if (curItems.length > 0) sections.push({ day: currentDay, items: curItems });
 
-      for (const it of line.items) {
-        const col = colBounds.find((c) => it.x >= c.xMin && it.x < c.xMax);
-        if (!col) continue;
-        if (col.slotIdx === 0 && col.type === 'room') {
-          // Check if it looks like a room start (KT-, ANX, G1-, CTBA, SH-, EMBED, IOT)
-          if (/^(KT|ANX|G1|CTBA|SH|EMBED|IOT)/i.test(it.str)) {
-            hasRoomCol0 = true;
+    // Process each time slot (0..5) independently by clustering room blocks and matching nearest course/teacher
+    for (const sec of sections) {
+      for (let s = 0; s < 6; s++) {
+        const slotItems = [];
+        for (const it of sec.items) {
+          const col = colBounds.find((c) => it.x >= c.xMin && it.x < c.xMax);
+          if (col && col.slotIdx === s) slotItems.push({ ...it, type: col.type });
+        }
+
+        const roomItems = slotItems.filter((i) => i.type === 'room').sort((a, b) => a.y - b.y || a.x - b.x);
+        const roomBlocks = [];
+        for (const ri of roomItems) {
+          const isRoomStart = /^(KT|ANX|G1|CTBA|SH|EMBED|IOT)/i.test(ri.str);
+          const last = roomBlocks[roomBlocks.length - 1];
+          if (!isRoomStart && last && ri.y - last.yMax <= 14) {
+            last.parts.push(ri.str);
+            last.yMax = Math.max(last.yMax, ri.y);
+            last.yCenter = (last.yMin + last.yMax) / 2;
+          } else {
+            roomBlocks.push({ yMin: ri.y, yMax: ri.y, yCenter: ri.y, parts: [ri.str], courses: [], teachers: [] });
           }
         }
-        lineCells[col.slotIdx][col.type].push(it.str);
-      }
+        if (roomBlocks.length === 0) continue;
 
-      // Also check if multiple room columns have room starts (in case col 0 was empty or wrapped)
-      const isNewRow =
-        hasRoomCol0 ||
-        !activeRow ||
-        (lineCells.some((c) => c.room.length > 0 && /^(KT|ANX|G1|CTBA|SH|EMBED|IOT)/i.test(c.room[0])) &&
-          activeRow.some((c) => c.teacher.length > 0));
+        for (const it of slotItems) {
+          if (it.type === 'room') continue;
+          let best = roomBlocks[0];
+          let bestDist = Math.abs(it.y - best.yCenter);
+          for (let i = 1; i < roomBlocks.length; i++) {
+            const d = Math.abs(it.y - roomBlocks[i].yCenter);
+            if (d < bestDist) {
+              bestDist = d;
+              best = roomBlocks[i];
+            }
+          }
+          if (bestDist <= 18) {
+            if (it.type === 'course') best.courses.push(it);
+            else best.teachers.push(it);
+          }
+        }
 
-      if (isNewRow) {
-        flushRow();
-        activeRow = lineCells;
-      } else {
-        // Append wrapped lines to activeRow
-        for (let s = 0; s < 6; s++) {
-          activeRow[s].room.push(...lineCells[s].room);
-          activeRow[s].course.push(...lineCells[s].course);
-          activeRow[s].teacher.push(...lineCells[s].teacher);
+        for (const rb of roomBlocks) {
+          const room = rb.parts.join(' ').replace(/\s+/g, ' ').trim();
+          rb.courses.sort((a, b) => a.y - b.y || a.x - b.x);
+          rb.teachers.sort((a, b) => a.y - b.y || a.x - b.x);
+          const courseRaw = rb.courses.map((c) => c.str).join('').trim();
+          const teacher = rb.teachers.map((t) => t.str).join('').replace(/\s+/g, '').trim();
+
+          if (!courseRaw || !teacher) continue;
+          const parsed = parseCourseCell(courseRaw);
+          if (!parsed) continue;
+
+          entries.push({
+            day: sec.day,
+            time_slot: TIME_SLOTS[s],
+            room: room || 'TBA',
+            course_code: parsed.courseCode,
+            course_name: getCourseName(parsed.courseCode),
+            section_raw: parsed.sectionRaw,
+            batch: parsed.batch,
+            section: parsed.section,
+            sub_section: parsed.subSection,
+            teacher_initial: teacher.toUpperCase(),
+            is_lab: isLabCourse(parsed.courseCode, room) ? 1 : 0,
+          });
         }
       }
     }
-    flushRow();
   }
 
   return {
