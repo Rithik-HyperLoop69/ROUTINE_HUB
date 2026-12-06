@@ -125,7 +125,7 @@ export async function fetchFacultyContactDetails(profileUrl) {
  * Strict 1-to-1 matcher:
  * Only returns a match when EXACTLY ONE faculty member in the directory maps to that initial.
  */
-export async function findStrictOneToOneMatches(teacherRows) {
+export async function findStrictOneToOneMatches(teacherRows, nonCseInitials = new Set()) {
   const directory = await fetchFacultyDirectoryList();
 
   // Build map: acronym -> [faculty]
@@ -144,8 +144,8 @@ export async function findStrictOneToOneMatches(teacherRows) {
 
   for (const t of teacherRows) {
     const init = t.initial.toUpperCase();
-    // Skip non-standard / new-teacher / external codes
-    if (/^(NT-|EEE)/.test(init)) {
+    // Skip non-standard / new-teacher / external codes or initials teaching non-CSE courses (like ACT/MAT/PHY/ENG)
+    if (/^(NT-|EEE)/.test(init) || nonCseInitials.has(init)) {
       unmatched.push(init);
       continue;
     }

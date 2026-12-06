@@ -622,7 +622,12 @@ app.put('/api/admin/teachers/:initial', authMiddleware, async (req, res) => {
 app.get('/api/admin/faculty-sync/preview', authMiddleware, async (req, res) => {
   try {
     const teachers = await queryAll('SELECT * FROM teachers ORDER BY initial ASC');
-    const result = await findStrictOneToOneMatches(teachers);
+    const nonCseRows = await queryAll(
+      `SELECT DISTINCT teacher_initial FROM routine_entries
+       WHERE course_code NOT LIKE 'CSE%'`
+    );
+    const nonCseSet = new Set(nonCseRows.map((r) => String(r.teacher_initial || '').toUpperCase()));
+    const result = await findStrictOneToOneMatches(teachers, nonCseSet);
     res.json(result);
   } catch (err) {
     console.error('Faculty sync preview error:', err);
